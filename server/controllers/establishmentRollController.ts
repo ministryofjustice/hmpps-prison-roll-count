@@ -74,7 +74,7 @@ const getAppliedArrivalTypeFilters = (sort: string, selectedFilters: ArrivalType
 
 const departureTypeFilterLabels = {
   temporaryAbsence: 'Temporary absence',
-  atCourt: 'At court',
+  atCourt: 'Court',
   released: 'Released',
   transferredOut: 'Transferred out',
 } as const
