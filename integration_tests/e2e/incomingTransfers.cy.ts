@@ -2,7 +2,7 @@ import Page from '../pages/page'
 import Role from '../../server/enums/role'
 import IncomingTransfersPage from '../pages/incomingTransfers'
 
-context('En Route Page', () => {
+context('Incoming Transfers Page', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: [`ROLE_PRISON`, `ROLE_${Role.GlobalSearch}`] })
@@ -49,7 +49,7 @@ context('En Route Page', () => {
     page.incomingTransfersRows().eq(1).find('td').eq(7).should('contain.text', 'CAT A')
   })
 
-  it('makes Name, Departed, "En route from" and CSRA sortable but not the other columns', () => {
+  it('makes Name, Time and date departed, Coming from and CSRA sortable but not the other columns', () => {
     const page = Page.verifyOnPage(IncomingTransfersPage)
 
     // Sortable columns expose aria-sort
@@ -99,7 +99,7 @@ context('En Route Page', () => {
   })
 })
 
-context('En Route Page without prisoner data', () => {
+context('Incoming Transfers Page without prisoner data', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: [`ROLE_PRISON`, `ROLE_${Role.GlobalSearch}`] })
