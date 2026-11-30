@@ -40,7 +40,7 @@
 
       {{
       establishmentRollStatCard(
-        heading = "At court",
+        heading = "Court",
         value = todayStats.atCourt,
         qaTag = "at-court-card"
       )
@@ -84,7 +84,7 @@
             },
             {
               value: "atCourt",
-              html: "At court (" ~ todayStats.atCourt ~ ")",
+              html: "Court (" ~ todayStats.atCourt ~ ")",
               checked: selectedFilters and 'atCourt' in selectedFilters
             },
             {
@@ -156,7 +156,7 @@
               {% if departureTypeCode === "TAP" %}
                 {% set departureType = "Temporary absence" %}
               {% elseif departureTypeCode === "CRT" %}
-                {% set departureType = "At court" %}
+                {% set departureType = "Court" %}
               {% elseif departureTypeCode === "REL" %}
                 {% set departureType = "Release" %}
               {% elseif departureTypeCode === "TRN" %}

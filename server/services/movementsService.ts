@@ -233,7 +233,7 @@ export default class MovementsService {
         case 'TAP':
           return 'Temporary absence'
         case 'CRT':
-          return 'At court'
+          return 'Court'
         case 'REL':
           return 'Release'
         case 'TRN':
