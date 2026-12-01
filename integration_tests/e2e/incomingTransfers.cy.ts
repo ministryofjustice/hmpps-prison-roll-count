@@ -49,18 +49,18 @@ context('Incoming Transfers Page', () => {
     page.incomingTransfersRows().eq(1).find('td').eq(7).should('contain.text', 'CAT A')
   })
 
-  it('makes Name, Time and date departed, Coming from and CSRA sortable but not the other columns', () => {
+  it('makes Name, Time and date departed, Reason and CSRA sortable but not the other columns', () => {
     const page = Page.verifyOnPage(IncomingTransfersPage)
 
     // Sortable columns expose aria-sort
     page.incomingTransfersHeaders().eq(1).should('have.attr', 'aria-sort') // Name
     page.incomingTransfersHeaders().eq(3).should('have.attr', 'aria-sort') // Departed
-    page.incomingTransfersHeaders().eq(4).should('have.attr', 'aria-sort') // Coming from
+    page.incomingTransfersHeaders().eq(5).should('have.attr', 'aria-sort') // Reason
     page.incomingTransfersHeaders().eq(6).should('have.attr', 'aria-sort') // CSRA
 
     // Non-sortable columns do not
     page.incomingTransfersHeaders().eq(2).should('not.have.attr', 'aria-sort') // Prison number
-    page.incomingTransfersHeaders().eq(5).should('not.have.attr', 'aria-sort') // Reason
+    page.incomingTransfersHeaders().eq(4).should('not.have.attr', 'aria-sort') // Coming from
     page.incomingTransfersHeaders().eq(7).should('not.have.attr', 'aria-sort') // Alert flags
   })
 
@@ -76,8 +76,8 @@ context('Incoming Transfers Page', () => {
       .should('have.attr', 'href')
       .and('contain', '/save-backlink')
       .and('contain', 'service=prison-roll-count')
-      .and('contain', 'backLinkText=Back%20to%20Incoming%20transfers')
-      .and('contain', 'returnPath=/incoming-transfers')
+      .and('contain', 'backLinkText=Back%20to%20Incoming%20Transfers')
+      .and('contain', 'returnPath=%2Fincoming-transfers%3Fsort%3DprisonerName%26direction%3Dascending')
       .and('contain', 'redirectPath=/prisoner/A1234AB')
   })
 
@@ -93,8 +93,8 @@ context('Incoming Transfers Page', () => {
       .should('have.attr', 'href')
       .and('contain', '/save-backlink')
       .and('contain', 'service=prison-roll-count')
-      .and('contain', 'backLinkText=Back%20to%20Incoming%20transfers')
-      .and('contain', 'returnPath=/incoming-transfers')
+      .and('contain', 'backLinkText=Back%20to%20Incoming%20Transfers')
+      .and('contain', 'returnPath=%2Fincoming-transfers%3Fsort%3DprisonerName%26direction%3Dascending')
       .and('contain', 'redirectPath=/prisoner/A1234AB/csra-history')
   })
 })
