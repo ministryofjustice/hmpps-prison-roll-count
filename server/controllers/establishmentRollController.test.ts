@@ -59,10 +59,19 @@ describe('EstablishmentRollController', () => {
 
       await controller.getIncomingTransfers()(req, res, mockNext())
 
-      expect(movementsService.getIncomingTransfersPrisoners).toHaveBeenCalledWith('token', 'LEI')
+      expect(movementsService.getIncomingTransfersPrisoners).toHaveBeenCalledWith(
+        'token',
+        'LEI',
+        'prisonerName&direction=ascending',
+      )
       expect(res.render).toHaveBeenCalledWith(
         'pages/incomingTransfers',
-        expect.objectContaining({ prisoners, prison: 'Leeds', totalResults: 1 }),
+        expect.objectContaining({
+          prisoners,
+          prison: 'Leeds',
+          sort: 'prisonerName&direction=ascending',
+          totalResults: 1,
+        }),
       )
     })
   })
