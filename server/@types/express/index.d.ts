@@ -31,7 +31,6 @@ export declare global {
 
     interface Locals {
       user: HmppsUser
-      auditPage?: string
     }
   }
 }

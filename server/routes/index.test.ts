@@ -30,13 +30,13 @@ describe('GET /', () => {
     return request(app).get('/').expect('Content-Type', /html/)
   })
 
-  it('should audit a failed page view against the page name', async () => {
+  it('should audit only an access attempt when the page fails', async () => {
     await request(app).get('/')
 
     expect(auditService.logAuditEvent).toHaveBeenCalledTimes(1)
     expect(auditService.logAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
-        what: 'VIEW_HOME_FAILURE',
+        what: 'VIEW_PRISON_ROLL_COUNT_PAGE_ATTEMPT',
         who: user.username,
         details: { pageUrl: '/', userUuid: user.userUuid },
       }),
@@ -52,7 +52,7 @@ describe('GET an unknown url', () => {
     expect(auditService.logAuditEvent).toHaveBeenCalledTimes(1)
     expect(auditService.logAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
-        what: 'VIEW_ATTEMPT_FAILURE',
+        what: 'VIEW_PRISON_ROLL_COUNT_PAGE_ATTEMPT',
         details: { pageUrl: '/invalid-url', userUuid: user.userUuid },
       }),
       expect.anything(),
