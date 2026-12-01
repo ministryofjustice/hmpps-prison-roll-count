@@ -276,6 +276,7 @@ export default class MovementsService {
   public async getIncomingTransfersPrisoners(
     clientToken: string,
     caseLoadId: string,
+    sort: string = 'prisonerName&direction=ascending',
   ): Promise<(PrisonerWithAlerts & { from: string; reason: string })[]> {
     const prisonApi = this.prisonApiClientBuilder(clientToken)
     const prisonerSearchClient = this.prisonerSearchClientBuilder(clientToken)
@@ -285,19 +286,48 @@ export default class MovementsService {
 
     const prisoners = await prisonerSearchClient.getPrisonersById(movements.map(movement => movement.offenderNo))
 
-    return prisoners
-      .sort((a, b) => a.lastName.localeCompare(b.lastName, 'en', { ignorePunctuation: true }))
-      .map(prisoner => {
-        const prisonerMovement = movements.find(movement => movement.offenderNo === prisoner.prisonerNumber)
-        return {
-          ...prisoner,
-          from: prisonerMovement?.fromAgencyDescription,
-          reason: prisonerMovement?.movementReasonDescription,
-          alertFlags: dpsShared.getAlertFlagLabelsForAlerts(prisoner.alerts),
-          movementTime: prisonerMovement?.movementTime,
-          movementDate: prisonerMovement?.movementDate,
-        }
-      })
+    const mappedPrisoners = prisoners.map(prisoner => {
+      const prisonerMovement = movements.find(movement => movement.offenderNo === prisoner.prisonerNumber)
+      return {
+        ...prisoner,
+        from: prisonerMovement?.fromAgencyDescription,
+        reason: prisonerMovement?.movementReasonDescription,
+        alertFlags: dpsShared.getAlertFlagLabelsForAlerts(prisoner.alerts),
+        movementTime: prisonerMovement?.movementTime,
+        movementDate: prisonerMovement?.movementDate,
+      }
+    })
+
+    const [sortKey = 'prisonerName', sortDirection = 'ascending'] = sort.split('&direction=')
+    const isAscending = sortDirection === 'ascending'
+    const compareStrings = (left: string, right: string) => left.localeCompare(right, 'en', { ignorePunctuation: true })
+
+    return mappedPrisoners.sort((left, right) => {
+      let comparison: number
+
+      switch (sortKey) {
+        case 'timeDeparted':
+          comparison = compareStrings(
+            `${left.movementDate || ''}T${left.movementTime || ''}`,
+            `${right.movementDate || ''}T${right.movementTime || ''}`,
+          )
+          break
+        case 'reason':
+          comparison = compareStrings(left.reason || '', right.reason || '')
+          break
+        case 'csra':
+          comparison = compareStrings(left.csra || 'None', right.csra || 'None')
+          break
+        case 'prisonerName':
+        default:
+          comparison = compareStrings(left.lastName || '', right.lastName || '')
+          if (comparison === 0) {
+            comparison = compareStrings(left.firstName || '', right.firstName || '')
+          }
+      }
+
+      return isAscending ? comparison : -comparison
+    })
   }
 
   public async getOvernightPrisoners(

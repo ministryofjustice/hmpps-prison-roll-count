@@ -142,7 +142,7 @@ describe('movementsService', () => {
           offenderNo: 'A1234AA',
           movementType: 'TRN',
           movementDate: '2024-05-10',
-          movementTime: '10:00',
+          movementTime: '11:00',
         },
         ...movementsRecentMock.filter(movement => movement.offenderNo === 'A1234AB'),
       ])
@@ -667,15 +667,17 @@ describe('movementsService', () => {
 
       expect(result).toEqual([
         {
-          ...prisonerSearchMock[0],
+          ...prisonerSearchMock[1],
           from: 'Leeds',
           reason: 'Normal Transfer',
           alertFlags: [],
-          movementTime: '11:00',
           movementDate: '2023-12-25',
+          movementTime: '11:00',
         },
         {
-          ...prisonerSearchMock[1],
+          ...prisonerSearchMock[0],
+          from: 'Leeds',
+          reason: 'Normal Transfer',
           alertFlags: [
             {
               alertCodes: ['HID'],
@@ -684,12 +686,35 @@ describe('movementsService', () => {
               label: 'Hidden disability',
             },
           ],
-          from: 'Leeds',
-          reason: 'Normal Transfer',
-          movementDate: '2023-12-25',
           movementTime: '10:00',
+          movementDate: '2023-12-25',
         },
       ])
+    })
+
+    it('should sort by movement date and time descending when requested', async () => {
+      prisonApiClientMock.getMovementsIncomingTransfers = jest.fn().mockResolvedValue(movementsIncomingTransfersMock)
+      prisonerSearchApiClientMock.getPrisonersById = jest.fn().mockResolvedValue(prisonerSearchMock)
+
+      const result = await movementsService.getIncomingTransfersPrisoners(
+        'token',
+        'LEI',
+        'timeDeparted&direction=descending',
+      )
+
+      expect(result.map(prisoner => prisoner.prisonerNumber)).toEqual(['A1234AB', 'A1234AA'])
+    })
+
+    it('should sort by reason ascending when requested', async () => {
+      prisonApiClientMock.getMovementsIncomingTransfers = jest.fn().mockResolvedValue([
+        { ...movementsIncomingTransfersMock[0], movementReasonDescription: 'Court' },
+        { ...movementsIncomingTransfersMock[1], movementReasonDescription: 'Normal Transfer' },
+      ])
+      prisonerSearchApiClientMock.getPrisonersById = jest.fn().mockResolvedValue(prisonerSearchMock)
+
+      const result = await movementsService.getIncomingTransfersPrisoners('token', 'LEI', 'reason&direction=ascending')
+
+      expect(result.map(prisoner => prisoner.prisonerNumber)).toEqual(['A1234AA', 'A1234AB'])
     })
 
     it('should return empty api if no incoming prisoners', async () => {

@@ -380,10 +380,12 @@ export default class EstablishmentRollController {
     return async (req: Request, res: Response) => {
       const { user } = res.locals
       const { clientToken } = req.middleware
+      const sort = getSortParam(req.query, 'prisonerName', 'ascending')
 
       const prisonersIncomingTransfers = await this.movementsService.getIncomingTransfersPrisoners(
         clientToken,
         user.activeCaseLoadId,
+        sort,
       )
 
       const totalResults = prisonersIncomingTransfers.length
@@ -395,6 +397,7 @@ export default class EstablishmentRollController {
       res.render('pages/incomingTransfers', {
         prisoners: prisonersForCurrentPage,
         prison: user.activeCaseLoad.description,
+        sort,
         currentPage,
         pageSize,
         totalPages,
