@@ -6,6 +6,11 @@ import { PrisonApiClient } from '../data/interfaces/prisonApiClient'
 import { LocationsInsidePrisonApiClient } from '../data/interfaces/locationsInsidePrisonApiClient'
 import { ResidentialLocation } from '../data/interfaces/prisonRollCount'
 
+type LandingCell = Pick<ResidentialLocation, 'locationId' | 'locationCode' | 'localName' | 'fullLocationPath'> & {
+  bedsAvailable: number | null
+  inactive: boolean
+}
+
 export default class EstablishmentRollService {
   constructor(
     private readonly prisonApiClientBuilder: RestClientBuilder<PrisonApiClient>,
@@ -74,18 +79,21 @@ export default class EstablishmentRollService {
     const compareStrings = (left: string, right: string) => left.localeCompare(right, 'en', { ignorePunctuation: true })
     const compareNumbers = (left: number, right: number) => left - right
 
-    // Prisons not yet using the residential locations service take capacity from NOMIS, where cell level
-    // operational capacity is often 0, so fall back to maximum capacity until working capacity is set
+    // Prisons not yet using the residential locations service take capacity from NOMIS, where cell level operational capacity is often 0, so fall back to maximum capacity until working capacity is set
     const getBedsAvailable = (cell: ResidentialLocation) => {
       const { workingCapacity = 0, maxCapacity = 0, bedsInUse = 0 } = cell.rollCount || {}
       const capacity = prisonIsActiveForResi || workingCapacity > 0 ? workingCapacity : maxCapacity
       return capacity - bedsInUse
     }
 
-    const withBedsAvailable = (cells: ResidentialLocation[]) =>
-      cells.map(cell => ({ ...cell, bedsAvailable: getBedsAvailable(cell) }))
+    const withBedsAvailable = (cells: ResidentialLocation[]): LandingCell[] =>
+      cells.map(cell => ({
+        ...cell,
+        bedsAvailable: getBedsAvailable(cell),
+        inactive: cell.rollCount.outOfOrder > 0,
+      }))
 
-    const getCellCsraSortValue = (cell: ResidentialLocation) => {
+    const getCellCsraSortValue = (cell: LandingCell) => {
       const prisonerCsraValues = (prisonersByCell[cell.fullLocationPath] || []).map(prisoner => prisoner.csra || 'None')
       return prisonerCsraValues.sort(compareStrings)[0] || 'None'
     }
@@ -96,6 +104,8 @@ export default class EstablishmentRollService {
 
         switch (sortKey) {
           case 'bedsAvailable':
+            if (left.bedsAvailable === null) return right.bedsAvailable === null ? 0 : 1
+            if (right.bedsAvailable === null) return -1
             comparison = compareNumbers(left.bedsAvailable, right.bedsAvailable)
             break
           case 'csra':
@@ -126,30 +136,39 @@ export default class EstablishmentRollService {
 
     const wing = rollCountForWing.locations[0]
 
-    const landingOnWing = rollCountForWing.locations[0].subLocations.find(location => location.locationId === landingId)
-    if (landingOnWing) {
-      return {
-        wingName: wing.localName || wing.locationCode,
-        landingName: landingOnWing.localName || landingOnWing.locationCode,
-        cellRollCounts: sortCellRollCounts(withBedsAvailable(landingOnWing.subLocations)),
-        useWorkingCapacity: prisonIsActiveForResi,
-        prisonersByCell,
-        landingId,
-        wingId,
-      }
+    const landingOnWing = wing.subLocations.find(location => location.locationId === landingId)
+    const spur = landingOnWing
+      ? undefined
+      : wing.subLocations.find(location =>
+          location.subLocations.some(subLocation => subLocation.locationId === landingId),
+        )
+    const landing = landingOnWing || spur?.subLocations.find(location => location.locationId === landingId)
+    if (!landing) throw new Error(`Landing ${landingId} not found in wing ${wingId}`)
+
+    const cellRollCounts = withBedsAvailable(landing.subLocations)
+    if (prisonIsActiveForResi) {
+      const locations = await locationsApi.getResidentialLocationsHierarchy(caseLoadId, landing.fullLocationPath)
+      const existingIds = new Set(cellRollCounts.map(cell => cell.locationId))
+      locations
+        .filter(location => location.locationType === 'CELL' && location.status === 'INACTIVE')
+        .filter(location => !existingIds.has(location.locationId))
+        .forEach(location => {
+          cellRollCounts.push({
+            locationId: location.locationId,
+            locationCode: location.locationCode,
+            fullLocationPath: location.fullLocationPath,
+            localName: location.localName,
+            bedsAvailable: null,
+            inactive: true,
+          })
+        })
     }
-
-    const spur = wing.subLocations.find(location =>
-      location.subLocations.find(subLocation => subLocation.locationId === landingId),
-    )
-
-    const landing = spur?.subLocations.find(location => location.locationId === landingId)
 
     return {
       wingName: wing.localName || wing.locationCode,
       spurName: spur?.localName || spur?.locationCode,
       landingName: landing?.localName || landing?.locationCode,
-      cellRollCounts: sortCellRollCounts(withBedsAvailable(landing.subLocations)),
+      cellRollCounts: sortCellRollCounts(cellRollCounts),
       useWorkingCapacity: prisonIsActiveForResi,
       prisonersByCell,
       landingId,

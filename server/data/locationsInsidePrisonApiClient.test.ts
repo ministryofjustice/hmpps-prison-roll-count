@@ -38,6 +38,17 @@ describe('LocationsInsidePrisonApiRestClient', () => {
     nock.cleanAll()
   })
 
+  it('requests the residential hierarchy including inactive locations', async () => {
+    const locations = [{ locationId: 'cell', status: 'INACTIVE' }]
+    fakeLocationsInsidePrisonApi
+      .get('/locations/prison/MDI/residential-hierarchy/A-1')
+      .query({ includeInactive: 'true' })
+      .reply(200, locations)
+
+    await expect(client.getResidentialLocationsHierarchy('MDI', 'A-1')).resolves.toEqual(locations)
+    expect(fakeLocationsInsidePrisonApi.isDone()).toBe(true)
+  })
+
   describe('getPrisonConfiguration', () => {
     it('should return prison configuration from the API', async () => {
       const prisonId = 'MDI'

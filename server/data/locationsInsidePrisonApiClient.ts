@@ -3,6 +3,7 @@ import PrisonRollCount, {
   PrisonConfiguration,
   PrisonersInLocation,
   PrisonRollCountForCells,
+  ResidentialLocationHierarchy,
 } from './interfaces/prisonRollCount'
 import { LocationsInsidePrisonApiClient } from './interfaces/locationsInsidePrisonApiClient'
 import { InternalLocation } from './interfaces/internalLocation'
@@ -24,6 +25,13 @@ export default class LocationsInsidePrisonApiRestClient implements LocationsInsi
 
   getPrisonRollCountForLocation(prisonId: string, locationId: string): Promise<PrisonRollCountForCells> {
     return this.get<PrisonRollCountForCells>({ path: `/prison/roll-count/${prisonId}/cells-only/${locationId}` })
+  }
+
+  getResidentialLocationsHierarchy(prisonId: string, parentPath: string): Promise<ResidentialLocationHierarchy[]> {
+    return this.get<ResidentialLocationHierarchy[]>({
+      path: `/locations/prison/${prisonId}/residential-hierarchy/${encodeURIComponent(parentPath)}`,
+      query: { includeInactive: true },
+    })
   }
 
   getPrisonersAtLocation(locationId: string): Promise<PrisonersInLocation[]> {

@@ -37,14 +37,6 @@
 
         {% set cellRows = [] %}
         {% set prisonerRows = [] %}
-        {% set blankParentRows = [
-          [
-            {
-              html: 'No people to display',
-              colspan: 7
-            }
-          ]
-        ] %}
         {% set blankChildRows = [
           [
             {
@@ -128,7 +120,8 @@
             ]), prisonerRows) %}
           {% endfor %}
           {% set cellName = cell.localName or cell.locationCode %}
-          {% set cellNameHtml = '<a href="' ~ residentialServiceBackLinkUrl(user.activeCaseLoadId, cell.locationId, 'Back to ' ~ pageTitle, returnPathWithSort) ~ '">' ~ cellName ~ '</a><br/>' ~ ("<span class='govuk-table__cell-tag govuk-!-margin-top-2'>Inactive</span>" if cell.rollCount.outOfOrder else "") if displayResidentialLink else '<span> ' ~ cellName ~ '</span>' %}
+          {% set cellNameHtml = '<a href="' ~ residentialServiceBackLinkUrl(user.activeCaseLoadId, cell.locationId, 'Back to ' ~ pageTitle, returnPathWithSort) ~ '">' ~ cellName ~ '</a>' if displayResidentialLink else '<span> ' ~ cellName ~ '</span>' %}
+          {% set cellNameHtml = cellNameHtml ~ ("<br/><span class='govuk-table__cell-tag govuk-!-margin-top-2'>Inactive</span>" if cell.inactive else "") %}
           {% set cellRows = (cellRows.push([
             {
               html: cellNameHtml,
@@ -138,7 +131,7 @@
               }
             },
             {
-              text: cell.bedsAvailable,
+              text: '0' if cell.bedsAvailable === null else cell.bedsAvailable,
               sortValue: cell.bedsAvailable,
               attributes: {
               width: '12%'
@@ -231,7 +224,7 @@
             }
             }
           ] | convertToSortableColumns(sortParam, '?sort={sortKey}&direction={sortDirection}'),
-          rows: cellRows if cellRollCounts.length > 0 else blankParentRows
+          rows: cellRows
         }) }}
       </div>
     </div>

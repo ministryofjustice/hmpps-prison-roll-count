@@ -14,6 +14,7 @@ describe('establishmentRollService', () => {
     jest.clearAllMocks()
     locationsInsidePrisonApiClientMock.getPrisonersAtLocation = jest.fn().mockResolvedValue([])
     locationsInsidePrisonApiClientMock.getPrisonersInPrison = jest.fn().mockResolvedValue([])
+    locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy = jest.fn().mockResolvedValue([])
     establishmentRollService = new EstablishmentRollService(
       () => prisonApiClientMock,
       () => locationsInsidePrisonApiClientMock,
@@ -320,6 +321,7 @@ describe('establishmentRollService', () => {
         expect(locationsInsidePrisonApiClientMock.getPrisonRollCountForLocation).not.toHaveBeenCalled()
         expect(locationsInsidePrisonApiClientMock.getPrisonersInPrison).toHaveBeenCalledWith('LEI')
         expect(locationsInsidePrisonApiClientMock.getPrisonersAtLocation).not.toHaveBeenCalled()
+        expect(locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy).not.toHaveBeenCalled()
       })
 
       it('should return the wing name', async () => {
@@ -471,6 +473,53 @@ describe('establishmentRollService', () => {
         expect(locationsInsidePrisonApiClientMock.getPrisonersInPrison).not.toHaveBeenCalled()
         expect(prisonApiClientMock.getPrisonRollCountForLocation).not.toHaveBeenCalled()
         expect(establishmentRollCounts.useWorkingCapacity).toBe(true)
+      })
+
+      it('includes inactive cells from the landing hierarchy without duplicating active roll counts', async () => {
+        locationsInsidePrisonApiClientMock.getPrisonConfiguration = jest
+          .fn()
+          .mockResolvedValue({ prisonId: 'LEI', resiLocationServiceActive: 'ACTIVE' })
+        locationsInsidePrisonApiClientMock.getPrisonRollCountForLocation = jest
+          .fn()
+          .mockResolvedValue(prisonRollCountForWingNoSpurMock)
+        const landing = prisonRollCountForWingNoSpurMock.locations[0].subLocations[0]
+        const existingCell = landing.subLocations[0]
+        locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy = jest.fn().mockResolvedValue([
+          { ...existingCell, status: 'ACTIVE' },
+          {
+            locationId: 'inactive-cell',
+            locationType: 'CELL',
+            locationCode: '000',
+            fullLocationPath: `${landing.fullLocationPath}-000`,
+            status: 'INACTIVE',
+          },
+          { ...existingCell, status: 'INACTIVE' },
+          { locationId: 'archived-cell', locationType: 'CELL', status: 'ARCHIVED' },
+          { locationId: 'inactive-room', locationType: 'LANDING', status: 'INACTIVE' },
+        ])
+
+        const result = await establishmentRollService.getLandingRollCounts('token', 'LEI', '13075', '13076')
+
+        expect(locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy).toHaveBeenCalledWith(
+          'LEI',
+          landing.fullLocationPath,
+        )
+        expect(result.cellRollCounts).toHaveLength(landing.subLocations.length + 1)
+        expect(result.cellRollCounts[0]).toMatchObject({
+          locationId: 'inactive-cell',
+          bedsAvailable: null,
+          inactive: true,
+        })
+        expect(result.cellRollCounts.filter(cell => cell.locationId === existingCell.locationId)).toHaveLength(1)
+
+        const sortedByBeds = await establishmentRollService.getLandingRollCounts(
+          'token',
+          'LEI',
+          '13075',
+          '13076',
+          'bedsAvailable&direction=descending',
+        )
+        expect(sortedByBeds.cellRollCounts.at(-1)?.locationId).toBe('inactive-cell')
       })
     })
 
@@ -624,6 +673,35 @@ describe('establishmentRollService', () => {
         ].sort((a, b) => a.locationCode.localeCompare(b.locationCode, 'en', { ignorePunctuation: true }))
 
         expect(establishmentRollCounts1.cellRollCounts).toMatchObject(expectedCells)
+      })
+
+      it('includes inactive cells on a landing beneath a spur', async () => {
+        locationsInsidePrisonApiClientMock.getPrisonConfiguration = jest
+          .fn()
+          .mockResolvedValue({ prisonId: 'HOI', resiLocationServiceActive: 'ACTIVE' })
+        locationsInsidePrisonApiClientMock.getPrisonRollCountForLocation = jest
+          .fn()
+          .mockResolvedValue(prisonRollCountForWingWithSpurMock)
+        const landing = prisonRollCountForWingWithSpurMock.locations[0].subLocations[0].subLocations[1]
+        locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy = jest.fn().mockResolvedValue([
+          {
+            locationId: 'inactive-cell',
+            locationType: 'CELL',
+            locationCode: '999',
+            fullLocationPath: `${landing.fullLocationPath}-999`,
+            status: 'INACTIVE',
+          },
+        ])
+
+        const result = await establishmentRollService.getLandingRollCounts('token', 'HOI', '39255', '39270')
+
+        expect(locationsInsidePrisonApiClientMock.getResidentialLocationsHierarchy).toHaveBeenCalledWith(
+          'HOI',
+          landing.fullLocationPath,
+        )
+        expect(result.cellRollCounts).toContainEqual(
+          expect.objectContaining({ locationId: 'inactive-cell', inactive: true, bedsAvailable: null }),
+        )
       })
     })
   })

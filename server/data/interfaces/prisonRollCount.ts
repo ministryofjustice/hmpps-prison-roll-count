@@ -55,6 +55,15 @@ export interface ResidentialLocation {
   subLocations: ResidentialLocation[]
 }
 
+export interface ResidentialLocationHierarchy {
+  locationId: string
+  locationType: string
+  locationCode: string
+  fullLocationPath: string
+  localName?: string
+  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED' | 'DRAFT'
+}
+
 interface LocationRollCount {
   bedsInUse: number
   currentlyInCell: number
