@@ -37,6 +37,14 @@
 
         {% set cellRows = [] %}
         {% set prisonerRows = [] %}
+        {% set blankParentRows = [
+          [
+            {
+              html: 'No people to display',
+              colspan: 7
+            }
+          ]
+        ] %}
         {% set blankChildRows = [
           [
             {
@@ -224,7 +232,7 @@
             }
             }
           ] | convertToSortableColumns(sortParam, '?sort={sortKey}&direction={sortDirection}'),
-          rows: cellRows
+          rows: cellRows if cellRollCounts.length > 0 else blankParentRows
         }) }}
       </div>
     </div>
