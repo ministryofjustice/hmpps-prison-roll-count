@@ -4,7 +4,7 @@ const locationsInsidePrisonApiClientMock: LocationsInsidePrisonApiClient = {
   getLocation: jest.fn(),
   getPrisonRollCount: jest.fn(),
   getPrisonRollCountForLocation: jest.fn(),
-  getResidentialLocationsHierarchy: jest.fn(),
+  getResidentialHierarchy: jest.fn(),
   getPrisonersAtLocation: jest.fn(),
   getPrisonersInPrison: jest.fn(),
   getPrisonConfiguration: jest.fn(),

@@ -55,7 +55,7 @@ export interface ResidentialLocation {
   subLocations: ResidentialLocation[]
 }
 
-export interface ResidentialLocationHierarchy {
+export interface ResidentialHierarchy {
   locationId: string
   locationType: string
   locationCode: string

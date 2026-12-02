@@ -45,7 +45,7 @@ describe('LocationsInsidePrisonApiRestClient', () => {
       .query({ includeInactive: 'true' })
       .reply(200, locations)
 
-    await expect(client.getResidentialLocationsHierarchy('MDI', 'A-1')).resolves.toEqual(locations)
+    await expect(client.getResidentialHierarchy('MDI', 'A-1')).resolves.toEqual(locations)
     expect(fakeLocationsInsidePrisonApi.isDone()).toBe(true)
   })
 

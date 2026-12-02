@@ -147,7 +147,7 @@ export default class EstablishmentRollService {
 
     const cellRollCounts = withBedsAvailable(landing.subLocations)
     if (prisonIsActiveForResi) {
-      const locations = await locationsApi.getResidentialLocationsHierarchy(caseLoadId, landing.fullLocationPath)
+      const locations = await locationsApi.getResidentialHierarchy(caseLoadId, landing.fullLocationPath)
       const existingIds = new Set(cellRollCounts.map(cell => cell.locationId))
       locations
         .filter(location => location.locationType === 'CELL' && location.status === 'INACTIVE')
