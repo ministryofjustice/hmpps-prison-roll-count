@@ -129,7 +129,7 @@
           {% endfor %}
           {% set cellName = cell.localName or cell.locationCode %}
           {% set cellNameHtml = '<a href="' ~ residentialServiceBackLinkUrl(user.activeCaseLoadId, cell.locationId, 'Back to ' ~ pageTitle, returnPathWithSort) ~ '">' ~ cellName ~ '</a>' if displayResidentialLink else '<span> ' ~ cellName ~ '</span>' %}
-          {% set cellNameHtml = cellNameHtml ~ ("<br/><span class='govuk-table__cell-tag govuk-!-margin-top-2'>Inactive</span>" if cell.inactive else "") %}
+          {% set cellNameHtml = cellNameHtml ~ ("<br/><span class='govuk-tag govuk-tag--dark-grey govuk-!-margin-top-2'>Inactive</span>" if cell.inactive else "") %}
           {% set cellRows = (cellRows.push([
             {
               html: cellNameHtml,
