@@ -99,6 +99,7 @@ describe('EstablishmentRollController', () => {
         'pages/establishmentRoll',
         expect.objectContaining({
           useWorkingCapacity: true,
+          returnPath: '/locations/',
         }),
       )
     })
@@ -123,6 +124,7 @@ describe('EstablishmentRollController', () => {
         'pages/establishmentRoll',
         expect.objectContaining({
           useWorkingCapacity: true,
+          returnPath: '/',
         }),
       )
     })
@@ -575,6 +577,7 @@ describe('EstablishmentRollController', () => {
         date: expect.anything(),
         useWorkingCapacity: false,
         displayOvernights: false,
+        returnPath: '/',
       })
     })
 
@@ -600,6 +603,7 @@ describe('EstablishmentRollController', () => {
         date: expect.anything(),
         useWorkingCapacity: true,
         displayOvernights: false,
+        returnPath: '/',
       })
     })
 
@@ -625,6 +629,7 @@ describe('EstablishmentRollController', () => {
         date: expect.anything(),
         useWorkingCapacity: true,
         displayOvernights: true,
+        returnPath: '/',
       })
     })
   })
