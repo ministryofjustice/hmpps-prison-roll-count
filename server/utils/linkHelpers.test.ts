@@ -1,4 +1,4 @@
-import { prisonerProfileUrl, prisonerProfileBackLinkUrl } from './linkHelpers'
+import { prisonerProfileUrl, prisonerProfileBackLinkUrl, residentialServiceBackLinkUrl } from './linkHelpers'
 
 import config from '../config'
 
@@ -19,6 +19,35 @@ describe('generate prisoner profile URL', () => {
     ['empty subPath', '12345678', '', `${prisonerProfileBaseUrl}/prisoner/12345678`],
   ])('%s prisonerProfileUrl(%s)', (_: string, a: string, b: string, expected: string) => {
     expect(prisonerProfileUrl(a, b)).toEqual(expected)
+  })
+
+  describe('generate residential service back link URL', () => {
+    it('preserves the cell view destination and an encoded return query', () => {
+      const url = new URL(
+        residentialServiceBackLinkUrl('MDI', 'cell-id', 'Back to landing', '/landing?sort=name&dir=asc'),
+      )
+
+      expect(url.origin + url.pathname).toEqual(`${config.serviceUrls.locationsInsidePrison}/save-backlink`)
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        service: 'prison-roll-count',
+        backLinkText: 'Back to landing',
+        returnPath: '/landing?sort=name&dir=asc',
+        redirectPath: '/MDI/cell-id/view',
+      })
+    })
+
+    it('uses the inactive cells destination and establishment roll return path', () => {
+      const url = new URL(
+        residentialServiceBackLinkUrl('MDI', 'wing-id', 'Back to Establishment Roll', '/', 'inactive-cells'),
+      )
+
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        service: 'prison-roll-count',
+        backLinkText: 'Back to Establishment Roll',
+        returnPath: '/',
+        redirectPath: '/MDI/wing-id/inactive-cells/',
+      })
+    })
   })
 })
 

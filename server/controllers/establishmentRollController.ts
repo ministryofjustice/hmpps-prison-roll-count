@@ -251,6 +251,7 @@ export default class EstablishmentRollController {
         date: new Date(),
         useWorkingCapacity: useLocationsApi,
         displayOvernights: useLocationsApi && eRollEnabled,
+        returnPath: forceUseLocationsApi ? '/locations/' : '/',
       })
     }
   }

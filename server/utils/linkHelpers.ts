@@ -26,11 +26,13 @@ export function inactiveCellUrl(caseLoad: CaseLoad, wing: string): string {
 }
 
 export function residentialServiceBackLinkUrl(
-  caseLoad: CaseLoad,
+  caseLoad: string,
   cellLocationId: string,
   backLinkText: string,
   returnPath: string,
+  destination: 'view' | 'inactive-cells' = 'view',
 ): string {
   const returnPathParam = returnPath.includes('?') ? encodeURIComponent(returnPath) : returnPath
-  return `${config.serviceUrls.locationsInsidePrison}/save-backlink?service=${serviceName}&backLinkText=${encodeURIComponent(backLinkText)}&returnPath=${returnPathParam}&redirectPath=/${caseLoad}/${cellLocationId}/view`
+  const redirectPath = `/${caseLoad}/${cellLocationId}/${destination}${destination === 'inactive-cells' ? '/' : ''}`
+  return `${config.serviceUrls.locationsInsidePrison}/save-backlink?service=${serviceName}&backLinkText=${encodeURIComponent(backLinkText)}&returnPath=${returnPathParam}&redirectPath=${redirectPath}`
 }
