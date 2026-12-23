@@ -34,10 +34,6 @@ export default class PrisonApiRestClient implements PrisonApiClient {
     return this.get<CaseLoad[]>({ path: '/api/users/me/caseLoads', query: 'allCaseloads=true' })
   }
 
-  getUserLocations(): Promise<Location[]> {
-    return this.get<Location[]>({ path: '/api/users/me/locations' })
-  }
-
   getMovements(prisonId: string): Promise<Movements> {
     return this.get<Movements>({ path: `/api/movements/rollcount/${prisonId}/movements` })
   }

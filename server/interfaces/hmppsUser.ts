@@ -1,6 +1,5 @@
 import { UUID } from 'crypto'
 import { CaseLoad } from '../data/interfaces/caseLoad'
-import { Location } from '../data/interfaces/location'
 
 export type AuthSource = 'nomis' | 'delius' | 'external' | 'azuread'
 
@@ -20,7 +19,6 @@ export interface BaseUser {
   activeCaseLoad: CaseLoad
   activeCaseLoadId: string
   caseLoads: CaseLoad[]
-  locations: Location[]
   showFeedbackBanner: boolean
 }
 

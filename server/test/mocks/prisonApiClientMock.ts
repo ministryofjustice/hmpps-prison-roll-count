@@ -2,7 +2,6 @@ import { PrisonApiClient } from '../../data/interfaces/prisonApiClient'
 
 const prisonApiClientMock: PrisonApiClient = {
   getUserCaseLoads: jest.fn(),
-  getUserLocations: jest.fn(),
   getMovements: jest.fn(),
   getLocation: jest.fn(),
   getMovementsIn: jest.fn(),

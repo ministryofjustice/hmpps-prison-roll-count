@@ -1,6 +1,6 @@
 import prisonApiClientMock from '../test/mocks/prisonApiClientMock'
 import LocationService from './locationsService'
-import { locationMock } from '../mocks/locationMock'
+import locationMock from '../mocks/locationMock'
 import locationsInsidePrisonApiClientMock from '../test/mocks/locationsInsidePrisonApiClientMock'
 import internalLocationMock from '../mocks/internalLocationMock'
 

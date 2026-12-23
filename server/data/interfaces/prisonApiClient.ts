@@ -14,7 +14,6 @@ import EstablishmentRollSummary from '../../services/interfaces/EstablishmentRol
 
 export interface PrisonApiClient {
   getUserCaseLoads(): Promise<CaseLoad[]>
-  getUserLocations(): Promise<Location[]>
   getLocation(locationId: string): Promise<Location>
   getMovements(prisonId: string): Promise<Movements>
   getRecentMovements(prisonerNumbers: string[], latestOnly?: boolean): Promise<OffenderMovement[]>
