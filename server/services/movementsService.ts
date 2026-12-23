@@ -1,5 +1,6 @@
 import dpsShared from '@ministryofjustice/hmpps-connect-dps-shared-items'
 import { RestClientBuilder } from '../data'
+import UserService from './userService'
 import { PrisonApiClient } from '../data/interfaces/prisonApiClient'
 import { PrisonerSearchClient } from '../data/interfaces/prisonerSearchClient'
 import { PrisonerWithAlerts } from './interfaces/PrisonerWithAlerts'
@@ -17,6 +18,7 @@ export default class MovementsService {
     private readonly prisonApiClientBuilder: RestClientBuilder<PrisonApiClient>,
     private readonly prisonerSearchClientBuilder: RestClientBuilder<PrisonerSearchClient>,
     private readonly locationsInsidePrisonApiClientBuilder: RestClientBuilder<LocationsInsidePrisonApiClient>,
+    private readonly userService: UserService,
   ) {}
 
   private getCurrentStatus(prisoner: Prisoner | undefined, caseLoadId: string): 'IN' | 'OUT' | undefined {
@@ -489,18 +491,17 @@ export default class MovementsService {
       }),
     )
 
-    const allStaffUsernames = prisonersWithLocations.map(prisoner => prisoner.currentLocation.movementMadeBy)
-    const allStaffDetails = allStaffUsernames.length
-      ? await prisonApi.getUserDetailsList([...new Set(allStaffUsernames)])
-      : []
+    const staffNames = await this.userService.getStaffNames(
+      clientToken,
+      prisonersWithLocations.map(prisoner => prisoner.currentLocation.movementMadeBy),
+    )
 
     return prisonersWithLocations.map(prisonerWithLocations => {
       const { currentLocation, previousLocation, prisoner } = prisonerWithLocations
-      const movementMadeBy = allStaffDetails.find(staffUser => staffUser.username === currentLocation.movementMadeBy)
 
       return {
         ...prisoner,
-        movedBy: movementMadeBy ? `${movementMadeBy.firstName} ${movementMadeBy.lastName}` : '',
+        movedBy: staffNames.get(currentLocation.movementMadeBy) ?? '',
         previousCell: stripAgencyPrefix(previousLocation.description, caseLoadId),
         timeOut: previousLocation.assignmentEndDateTime,
       }

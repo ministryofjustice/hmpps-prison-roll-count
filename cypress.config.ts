@@ -4,6 +4,7 @@ import { resetStubs } from './integration_tests/mockApis/wiremock'
 import auth from './integration_tests/mockApis/auth'
 import feComponents from './integration_tests/mockApis/feComponents'
 import locations from './integration_tests/mockApis/locations'
+import manageUsers from './integration_tests/mockApis/manageUsers'
 import prison from './integration_tests/mockApis/prison'
 import prisonEmpty from './integration_tests/mockApis/prisonEmpty'
 import prisonerSearch from './integration_tests/mockApis/prisonerSearch'
@@ -41,6 +42,7 @@ export default defineConfig({
         ...auth,
         ...feComponents,
         ...locations,
+        ...manageUsers,
         ...prison,
         ...prisonEmpty,
         ...prisonerSearch,

@@ -1,12 +1,11 @@
 import { RequestHandler } from 'express'
 import { jwtDecode } from 'jwt-decode'
 import logger from '../logger'
-import UserService from '../services/userService'
 import { convertToTitleCase } from '../utils/utils'
 import Role from '../enums/role'
 
-export default function populateCurrentUser(userService: UserService): RequestHandler {
-  return async (req, res, next) => {
+export default function populateCurrentUser(): RequestHandler {
+  return (req, res, next) => {
     try {
       const {
         name,
@@ -21,7 +20,6 @@ export default function populateCurrentUser(userService: UserService): RequestHa
         ...res.locals.user,
         userId,
         name,
-        caseLoads: await userService.getUserCaseLoads(res.locals.user.token),
         displayName: convertToTitleCase(name),
         userRoles: roles?.map(role => role.substring(role.indexOf('_') + 1)),
       }

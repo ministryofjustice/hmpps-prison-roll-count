@@ -25,7 +25,7 @@ import populateClientToken from './middleware/populateClientToken'
 import setUpEnvironmentName from './middleware/setUpEnvironmentName'
 import setUpPageNotFound from './middleware/setUpPageNotFound'
 
-import { ensureActiveCaseLoadSet } from './middleware/ensureActiveCaseLoadSet'
+import ensureActiveCaseLoadSet from './middleware/ensureActiveCaseLoadSet'
 import setUpFeatureFlags from './middleware/setUpFeatureFlags'
 
 export default function createApp(services: Services): express.Application {
@@ -49,7 +49,7 @@ export default function createApp(services: Services): express.Application {
   app.get('*any', auditPageView(services.auditService))
   app.use(authorisationMiddleware(['ROLE_PRISON']))
   app.use(setUpCsrf())
-  app.use(setUpCurrentUser(services))
+  app.use(setUpCurrentUser())
   app.use(populateClientToken())
 
   app.get('*any', getFrontendComponents(services))

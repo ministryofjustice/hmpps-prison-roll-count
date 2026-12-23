@@ -2,14 +2,12 @@ import * as querystring from 'querystring'
 import { Readable } from 'stream'
 import RestClient from './restClient'
 import { PrisonApiClient } from './interfaces/prisonApiClient'
-import { CaseLoad } from './interfaces/caseLoad'
 import { Location } from './interfaces/location'
 import { Movements } from './interfaces/movements'
 import { OffenderIn } from './interfaces/offenderIn'
 import { OffenderOut } from './interfaces/offenderOut'
 import { OffenderMovement } from './interfaces/offenderMovement'
 import { OffenderInReception } from './interfaces/offenderInReception'
-import { UserDetail } from './interfaces/userDetail'
 import { BedAssignment } from './interfaces/bedAssignment'
 import { PagedList } from './interfaces/pagedList'
 import PrisonRollCount from './interfaces/prisonRollCount'
@@ -22,16 +20,8 @@ export default class PrisonApiRestClient implements PrisonApiClient {
     return this.restClient.get<T>(args)
   }
 
-  private put<T>(args: object): Promise<T> {
-    return this.restClient.put<T>(args)
-  }
-
   private async post<T>(args: object): Promise<T> {
     return this.restClient.post<T>(args)
-  }
-
-  getUserCaseLoads(): Promise<CaseLoad[]> {
-    return this.get<CaseLoad[]>({ path: '/api/users/me/caseLoads', query: 'allCaseloads=true' })
   }
 
   getMovements(prisonId: string): Promise<Movements> {
@@ -71,10 +61,6 @@ export default class PrisonApiRestClient implements PrisonApiClient {
     return this.get<Location>({ path: `/api/locations/${locationId}` })
   }
 
-  setActiveCaseload(caseLoad: CaseLoad): Promise<Record<string, string>> {
-    return this.put<Record<string, string>>({ path: '/api/users/me/activeCaseLoad', data: caseLoad })
-  }
-
   getPrisonerImage(prisonerNumber: string, fullSizeImage: boolean): Promise<Readable> {
     return this.restClient.stream({
       path: `/api/bookings/offenderNo/${prisonerNumber}/image/data?fullSizeImage=${fullSizeImage}`,
@@ -89,10 +75,6 @@ export default class PrisonApiRestClient implements PrisonApiClient {
       path: `/api/bookings/${bookingId}/cell-history`,
       query: querystring.stringify(pagedParams),
     })
-  }
-
-  getUserDetailsList(usernames: string[]): Promise<UserDetail[]> {
-    return this.post<UserDetail[]>({ path: '/api/users/list', data: usernames })
   }
 
   getPrisonersCurrentlyOutOfLivingUnit(livingUnitId: string): Promise<OffenderOut[]> {
