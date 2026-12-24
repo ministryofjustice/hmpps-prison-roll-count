@@ -16,8 +16,10 @@ import RedisTokenStore from './tokenStore/redisTokenStore'
 import InMemoryTokenStore from './tokenStore/inMemoryTokenStore'
 import config, { ApiConfig } from '../config'
 import LocationsInsidePrisonApiRestClient from './locationsInsidePrisonApiClient'
+import ManageUsersApiRestClient from './manageUsersApiClient'
 import PrisonApiRestClient from './prisonApiRestClient'
 import FeComponentsClient from './feComponentsClient'
+import { ManageUsersApiClient } from './interfaces/manageUsersApiClient'
 import { PrisonApiClient } from './interfaces/prisonApiClient'
 import PrisonerSearchRestClient from './prisonerSearchClient'
 import RestClient, { RestClientBuilder as CreateRestClientBuilder } from './restClient'
@@ -45,6 +47,11 @@ export const dataAccess = () => {
       'Locations Inside Prison API',
       config.apis.locationsInsidePrisonApi,
       LocationsInsidePrisonApiRestClient,
+    ),
+    manageUsersApiClientBuilder: restClientBuilder<ManageUsersApiClient>(
+      'Manage Users API',
+      config.apis.manageUsersApi,
+      ManageUsersApiRestClient,
     ),
     prisonApiClientBuilder: restClientBuilder<PrisonApiClient>(
       'Prison API',

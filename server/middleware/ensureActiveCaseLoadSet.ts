@@ -2,43 +2,30 @@ import { RequestHandler } from 'express'
 import logger from '../logger'
 import UserService from '../services/userService'
 import { CaseLoad } from '../data/interfaces/caseLoad'
-import { HmppsUser } from '../interfaces/hmppsUser'
 
-export function ensureActiveCaseLoadSet(userService: UserService): RequestHandler {
+// Runs after the shared header has been fetched, as the header response already holds the user's caseloads.
+// Manage Users is only called when it does not: the header is off or failed, or this is not a page request.
+export default function ensureActiveCaseLoadSet(userService: UserService): RequestHandler {
   return async (req, res, next) => {
-    try {
-      if (res.locals.user && res.locals.user.activeCaseLoad && res.locals.user.activeCaseLoadId) return next()
+    const { user, feComponents } = res.locals
+    if (!user) return next()
 
-      if (res.locals.user && res.locals.user.caseLoads) {
-        const activeCaseLoad = await getActiveCaseload(res.locals.user.caseLoads, userService, res.locals.user)
-        res.locals.user.activeCaseLoad = activeCaseLoad
-        res.locals.user.activeCaseLoadId = activeCaseLoad?.caseLoadId
-      }
+    try {
+      const caseLoads: CaseLoad[] = feComponents?.meta?.activeCaseLoad
+        ? feComponents.meta.caseLoads
+        : await userService.getUserCaseLoads(user.token)
+
+      // The shared header saves an active caseload for anyone without one, so there is no need to save it here too
+      const activeCaseLoad =
+        caseLoads.find(caseLoad => caseLoad.currentlyActive) ??
+        caseLoads.find(caseLoad => caseLoad.caseLoadId !== '___') ??
+        null
+
+      res.locals.user = { ...user, caseLoads, activeCaseLoad, activeCaseLoadId: activeCaseLoad?.caseLoadId }
       return next()
     } catch (error) {
-      logger.error(error, `Failed to initialise active case load for: ${res.locals.user && res.locals.user.username}`)
+      logger.error(error, `Failed to initialise active case load for: ${user.username}`)
       return next(error)
     }
   }
-}
-
-export async function getActiveCaseload(
-  caseloads: CaseLoad[],
-  userService: UserService,
-  user: HmppsUser,
-): Promise<CaseLoad | null> {
-  const activeCaseload = caseloads.find(caseload => caseload.currentlyActive)
-  if (activeCaseload) {
-    await userService.getUserCaseLoads(user.token)
-    return activeCaseload
-  }
-  const potentialCaseLoad = caseloads.find(cl => cl.caseLoadId !== '___')
-  if (potentialCaseLoad) {
-    logger.warn(`No active caseload set for user: ${user.username}: setting to ${potentialCaseLoad.caseLoadId}`)
-    await userService.setActiveCaseload(user.token, potentialCaseLoad)
-
-    return potentialCaseLoad
-  }
-
-  return null
 }

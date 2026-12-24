@@ -1,5 +1,4 @@
 import { stubFor } from './wiremock'
-import { CaseLoad } from '../../server/data/interfaces/caseLoad'
 import locationMock from '../../server/mocks/locationMock'
 import { movementsInMock } from '../../server/test/mocks/movementsInMock'
 import { movementsOutMock } from '../../server/test/mocks/movementsOutMock'
@@ -8,7 +7,6 @@ import { movementsInReceptionMock } from '../../server/test/mocks/movementsInRec
 import { movementsRecentMock } from '../../server/test/mocks/movementsRecentMock'
 import { movementsOvernightMock } from '../../server/test/mocks/movementsOvernightMock'
 import { offenderCellHistoryMock } from '../../server/test/mocks/offenderCellHistoryMock'
-import userDetailsMock from '../../server/test/mocks/userDetailsMock'
 import pagedListMock from '../../server/test/mocks/pagedListMock'
 import prisonRollCountMock from '../../server/mocks/prisonRollCountMock'
 import prisonRollCountForWingWithSpurMock from '../../server/mocks/prisonRollCountForWingWithSpurMock'
@@ -79,22 +77,6 @@ export default {
         status: 200,
       },
     }),
-  stubUserCaseLoads: (caseLoads: CaseLoad[] = []) => {
-    return stubFor({
-      request: {
-        method: 'GET',
-        urlPattern: `/prison/api/users/me/caseLoads\\?allCaseloads=true`,
-      },
-      response: {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-        jsonBody: caseLoads.length > 0 ? caseLoads : [],
-      },
-    })
-  },
-
   stubPrisonRollCount: ({ prisonCode = 'LEI', payload = prisonRollCountMock } = {}) => {
     return stubFor({
       request: {
@@ -497,22 +479,6 @@ export default {
           'Content-Type': 'application/json;charset=UTF-8',
         },
         jsonBody: pagedListMock(offenderCellHistoryMock),
-      },
-    })
-  },
-
-  getUserDetailsList: () => {
-    return stubFor({
-      request: {
-        method: 'POST',
-        url: '/prison/api/users/list',
-      },
-      response: {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-        jsonBody: userDetailsMock,
       },
     })
   },

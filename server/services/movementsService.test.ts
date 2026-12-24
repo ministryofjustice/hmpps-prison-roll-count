@@ -8,19 +8,22 @@ import { movementsIncomingTransfersMock } from '../test/mocks/movementsIncomingT
 import { movementsInReceptionMock } from '../test/mocks/movementsInReceptionMock'
 import { movementsRecentMock } from '../test/mocks/movementsRecentMock'
 import { offenderCellHistory2Mock, offenderCellHistoryMock } from '../test/mocks/offenderCellHistoryMock'
-import userDetailsMock from '../test/mocks/userDetailsMock'
+import UserService from './userService'
 import pagedListMock from '../test/mocks/pagedListMock'
 import locationsInsidePrisonApiClientMock from '../test/mocks/locationsInsidePrisonApiClientMock'
 import { Prisoner } from '../data/interfaces/prisoner'
 
 describe('movementsService', () => {
   let movementsService: MovementsService
+  let userService: jest.Mocked<UserService>
 
   beforeEach(() => {
+    userService = { getStaffNames: jest.fn() } as unknown as jest.Mocked<UserService>
     movementsService = new MovementsService(
       () => prisonApiClientMock,
       () => prisonerSearchApiClientMock,
       () => locationsInsidePrisonApiClientMock,
+      userService,
     )
   })
 
@@ -834,7 +837,12 @@ describe('movementsService', () => {
         .fn()
         .mockResolvedValueOnce(pagedListMock(offenderCellHistoryMock))
         .mockResolvedValueOnce(pagedListMock(offenderCellHistory2Mock))
-      prisonApiClientMock.getUserDetailsList = jest.fn().mockResolvedValue(userDetailsMock)
+      userService.getStaffNames.mockResolvedValue(
+        new Map([
+          ['ESHANNON', 'Edwin Shannon'],
+          ['CWADDLE', 'Chris Waddle'],
+        ]),
+      )
     })
 
     it('should search for prisoners with CSWAP living unit and return result for each prisoner', async () => {
@@ -842,7 +850,7 @@ describe('movementsService', () => {
       expect(prisonApiClientMock.getOffenderCellHistory).toHaveBeenCalledTimes(2)
       expect(prisonApiClientMock.getOffenderCellHistory).toHaveBeenCalledWith(123)
       expect(prisonApiClientMock.getOffenderCellHistory).toHaveBeenCalledWith(456)
-      expect(prisonApiClientMock.getUserDetailsList).toHaveBeenCalledWith(['ESHANNON', 'CWADDLE'])
+      expect(userService.getStaffNames).toHaveBeenCalledWith('token', ['ESHANNON', 'CWADDLE'])
 
       expect(result).toEqual([
         expect.objectContaining(prisonerSearchMock[0]),
@@ -861,6 +869,14 @@ describe('movementsService', () => {
           movedBy: 'Chris Waddle',
         }),
       ])
+    })
+
+    it('should leave the staff name blank when it is not known', async () => {
+      userService.getStaffNames.mockResolvedValue(new Map([['ESHANNON', 'Edwin Shannon']]))
+
+      const result = await movementsService.getNoCellAllocatedPrisoners('token', 'MDI')
+
+      expect(result.map(prisoner => prisoner.movedBy)).toEqual(['Edwin Shannon', ''])
     })
 
     it('should add the previous cell from the penultimate cell', async () => {
@@ -893,11 +909,10 @@ describe('movementsService', () => {
       prisonerSearchApiClientMock.getCswapPrisonersInEstablishment = jest.fn().mockResolvedValue({ content: [] })
 
       prisonApiClientMock.getOffenderCellHistory = jest.fn().mockResolvedValue(offenderCellHistoryMock)
-      prisonApiClientMock.getUserDetailsList = jest.fn().mockResolvedValue(userDetailsMock)
 
       const result = await movementsService.getNoCellAllocatedPrisoners('token', 'LEI')
       expect(prisonApiClientMock.getOffenderCellHistory).not.toHaveBeenCalled()
-      expect(prisonApiClientMock.getUserDetailsList).not.toHaveBeenCalled()
+      expect(userService.getStaffNames).not.toHaveBeenCalled()
 
       expect(result).toEqual([])
     })

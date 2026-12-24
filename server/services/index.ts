@@ -12,6 +12,7 @@ export const services = () => {
     applicationInfo,
     feComponentsClient,
     locationsInsidePrisonApiClientBuilder,
+    manageUsersApiClientBuilder,
     prisonApiClientBuilder,
     prisonerSearchApiClientBuilder,
   } = dataAccess()
@@ -23,12 +24,13 @@ export const services = () => {
   )
   const feComponentsService = new FeComponentsService(feComponentsClient)
   const locationsService = new LocationService(prisonApiClientBuilder, locationsInsidePrisonApiClientBuilder)
+  const userService = new UserService(manageUsersApiClientBuilder)
   const movementsService = new MovementsService(
     prisonApiClientBuilder,
     prisonerSearchApiClientBuilder,
     locationsInsidePrisonApiClientBuilder,
+    userService,
   )
-  const userService = new UserService(prisonApiClientBuilder)
 
   return {
     dataAccess,

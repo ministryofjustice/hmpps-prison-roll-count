@@ -38,48 +38,12 @@ describe('prisonApiClient', () => {
     fakePrisonApi.get(url).matchHeader('authorization', `Bearer ${token.access_token}`).reply(200, returnData)
   }
 
-  describe('getCaseLoads', () => {
-    const caseloadMock = [
-      {
-        caseLoadId: 'LEI',
-        description: 'Leeds (HMP)',
-        type: 'INST',
-        caseloadFunction: 'GENERAL',
-        currentlyActive: true,
-      },
-    ]
-    it('should return data from api', async () => {
-      mockSuccessfulPrisonApiCall('/api/users/me/caseLoads?allCaseloads=true', caseloadMock)
-
-      const output = await prisonApiClient.getUserCaseLoads()
-      expect(output).toEqual(caseloadMock)
-    })
-  })
-
   describe('getMovementsIncomingTransfers', () => {
     it('requests incoming transfers from the enroute endpoint', async () => {
       mockSuccessfulPrisonApiCall('/api/movements/LEI/enroute', [])
 
       expect(await prisonApiClient.getMovementsIncomingTransfers('LEI')).toEqual([])
       expect(fakePrisonApi.isDone()).toBe(true)
-    })
-  })
-
-  describe('setActiveCaseLoad', () => {
-    it('Should return data from the API', async () => {
-      const caseLoadMock = {
-        caseloadFunction: '',
-        caseLoadId: '',
-        currentlyActive: false,
-        description: 'Moorland',
-        type: '',
-      }
-      fakePrisonApi
-        .put('/api/users/me/activeCaseLoad')
-        .matchHeader('authorization', `Bearer ${token.access_token}`)
-        .reply(200, { body: 'RESPONSE' })
-      const output = await prisonApiClient.setActiveCaseload(caseLoadMock)
-      expect(output).toEqual({ body: 'RESPONSE' })
     })
   })
 })
