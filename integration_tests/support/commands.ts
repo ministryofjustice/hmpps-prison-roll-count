@@ -13,7 +13,6 @@ Cypress.Commands.add('signIn', ({ failOnStatusCode = false, redirectPath = '/' }
 
 Cypress.Commands.add('setupUserAuth', (options = {}) => {
   cy.task('stubSignIn', options)
-  cy.task('stubUserLocations', options.locations)
 })
 
 Cypress.Commands.add('setupUserCaseloads', (options = {}) => {

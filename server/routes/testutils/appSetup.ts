@@ -31,7 +31,6 @@ export const user: HmppsUser = {
   userRoles: [],
   caseLoads: [],
   activeCaseLoad: Caseload,
-  locations: [],
   showFeedbackBanner: false,
   activeCaseLoadId: 'MDI',
 }

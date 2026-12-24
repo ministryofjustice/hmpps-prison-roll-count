@@ -1,7 +1,6 @@
 import UserService from './userService'
 import PrisonApiRestClient from '../data/prisonApiRestClient'
 import { CaseLoad } from '../data/interfaces/caseLoad'
-import { Location } from '../data/interfaces/location'
 
 jest.mock('../data/prisonApiRestClient')
 
@@ -30,23 +29,6 @@ describe('User service', () => {
       prisonApiClient.getUserCaseLoads.mockRejectedValue(new Error('some error'))
 
       await expect(userService.getUserCaseLoads(token)).rejects.toEqual(new Error('some error'))
-    })
-  })
-
-  describe('getUserLocations', () => {
-    it('retrieves list of user locations', async () => {
-      const locations = [{ locationId: 12345 }] as Location[]
-      prisonApiClient.getUserLocations.mockResolvedValue(locations)
-
-      const result = await userService.getUserLocations(token)
-
-      expect(result).toEqual(locations)
-    })
-
-    it('propagates error', async () => {
-      prisonApiClient.getUserLocations.mockRejectedValue(new Error('some error'))
-
-      await expect(userService.getUserLocations(token)).rejects.toEqual(new Error('some error'))
     })
   })
 

@@ -24,7 +24,6 @@ context('Index', () => {
     beforeEach(() => {
       cy.task('reset')
       cy.task('stubUserCaseLoads')
-      cy.task('stubUserLocations')
       cy.task('stubLocationPrisonRollCount')
       cy.task('stubPrisonConfiguration')
       cy.task('stubMovementsIn')
@@ -47,7 +46,6 @@ context('Index', () => {
       cy.task('reset')
       cy.task('resetFeatureFlags')
       cy.task('stubUserCaseLoads')
-      cy.task('stubUserLocations')
       cy.task('stubLocationPrisonRollCount')
       cy.task('stubPrisonConfiguration', { prisonId: 'LEI', resiLocationServiceActive: 'ACTIVE' })
       cy.task('stubMovementsIn')
@@ -85,7 +83,6 @@ context('Index', () => {
       cy.task('reset')
       cy.task('resetFeatureFlags')
       cy.task('stubUserCaseLoads')
-      cy.task('stubUserLocations')
       cy.task('stubPrisonRollCount')
       cy.task('stubPrisonConfiguration', { prisonId: 'LEI', resiLocationServiceActive: 'INACTIVE' })
       cy.task('stubMovementsIn')

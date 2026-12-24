@@ -1,4 +1,3 @@
-import { Location } from '../server/data/interfaces/location'
 import { UserToken } from './mockApis/auth'
 import { CaseLoad } from '../server/data/interfaces/caseLoad'
 
@@ -11,11 +10,7 @@ declare global {
        */
       signIn(options?: { failOnStatusCode?: boolean; redirectPath?: string }): Chainable<AUTWindow>
 
-      setupUserAuth(
-        options?: UserToken & {
-          locations?: Location[]
-        },
-      ): Chainable<AUTWindow>
+      setupUserAuth(options?: UserToken): Chainable<AUTWindow>
 
       setupUserCaseloads(options?: { caseLoads?: CaseLoad[] }): Chainable<AUTWindow>
 
