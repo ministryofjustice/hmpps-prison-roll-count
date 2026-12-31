@@ -27,6 +27,8 @@ export default function establishmentRollRouter(services: Services): Router {
   get('/wing/:wingId/landing/:landingId', establishmentRollController.getEstablishmentRollForLanding())
   get('/wing/:wingId/spur/:spurId/landing/:landingId', establishmentRollController.getEstablishmentRollForLanding())
   get('/in-today', establishmentRollController.getInToday())
+  // The address of the in today page until September 2026. The DPS homepage and saved links may still use it
+  router.get('/arrived-today', (_req, res) => res.redirect('/in-today'))
   get('/out-today', establishmentRollController.getOutToday())
   get('/incoming-transfers', establishmentRollController.getIncomingTransfers())
   get('/in-reception', establishmentRollController.getInReception())
