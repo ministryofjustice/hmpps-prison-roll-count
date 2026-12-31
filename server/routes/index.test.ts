@@ -45,6 +45,12 @@ describe('GET /', () => {
   })
 })
 
+describe('GET /arrived-today', () => {
+  it('should redirect to the in today page', () => {
+    return request(app).get('/arrived-today').expect(302).expect('Location', '/in-today')
+  })
+})
+
 describe('GET an unknown url', () => {
   it('should audit a page view access attempt', async () => {
     await request(app).get('/invalid-url')
